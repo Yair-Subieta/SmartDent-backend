@@ -8,7 +8,6 @@ const { testConnection } = require('./config/database');
 const authRoutes = require('./routes/auth');
 const odontologoRoutes = require('./routes/odontologoRoutes');
 const pacienteRoutes = require('./routes/pacienteRoutes');
-const chatRoutes = require('./routes/chatRoutes');
 
 dotenv.config();
 
@@ -17,7 +16,24 @@ const PORT = process.env.PORT || 5000;
 
 // Middlewares
 app.use(cors({
-  origin: 'http://localhost:5173',
+  // Permite localhost Y cualquier IP de red local (celular, otros dispositivos)
+  origin: (origin, callback) => {
+    // Permitir requests sin origin (Postman, apps móviles nativas)
+    if (!origin) return callback(null, true);
+
+    const allowed = [
+      /^http:\/\/localhost(:\d+)?$/,         // localhost con cualquier puerto
+      /^http:\/\/127\.0\.0\.1(:\d+)?$/,      // 127.0.0.1
+      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/ // red local 192.168.x.x
+    ];
+
+    const permitido = allowed.some((regex) => regex.test(origin));
+    if (permitido) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS bloqueado para: ${origin}`));
+    }
+  },
   credentials: true
 }));
 app.use(express.json());
@@ -29,13 +45,16 @@ testConnection();
 app.use('/api/auth', authRoutes);
 app.use('/api/odontologo', odontologoRoutes);
 app.use('/api/paciente', pacienteRoutes);
-app.use('/api/chat', chatRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
   res.json({ message: 'Smart Dent API funcionando correctamente' });
 });
 
-app.listen(PORT, () => {
+// Escuchar en todas las interfaces de red (no solo localhost)
+// Esto es necesario para que el celular pueda conectarse
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor corriendo en puerto ${PORT}`);
+  console.log(`Local:   http://localhost:${PORT}`);
+  console.log(`Red:     http://<tu-ip-local>:${PORT}`);
 });
