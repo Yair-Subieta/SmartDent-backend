@@ -2,10 +2,15 @@
 const express = require('express');
 const router = express.Router();
 const { pool } = require('../config/database');
+const { authenticateToken, authorizeRole } = require('../middleware/auth');
 
 // Obtener información del odontólogo del paciente
-router.get('/mi-odontologo/:id_paciente', async (req, res) => {
+router.get('/mi-odontologo/:id_paciente', authenticateToken, authorizeRole(['paciente']), async (req, res) => {
   const { id_paciente } = req.params;
+
+  if (req.user.id != id_paciente) {
+    return res.status(403).json({ success: false, error: 'No tienes acceso a esta información' });
+  }
 
   try {
     const query = `
@@ -44,8 +49,12 @@ router.get('/mi-odontologo/:id_paciente', async (req, res) => {
 });
 
 // Obtener citas del paciente
-router.get('/mis-citas/:id_paciente', async (req, res) => {
+router.get('/mis-citas/:id_paciente', authenticateToken, authorizeRole(['paciente']), async (req, res) => {
   const { id_paciente } = req.params;
+
+  if (req.user.id != id_paciente) {
+    return res.status(403).json({ success: false, error: 'No tienes acceso a estas citas' });
+  }
 
   try {
     const query = `
@@ -95,8 +104,12 @@ router.get('/mis-citas/:id_paciente', async (req, res) => {
 });
 
 // Obtener diagnósticos del paciente
-router.get('/mis-diagnosticos/:id_paciente', async (req, res) => {
+router.get('/mis-diagnosticos/:id_paciente', authenticateToken, authorizeRole(['paciente']), async (req, res) => {
   const { id_paciente } = req.params;
+
+  if (req.user.id != id_paciente) {
+    return res.status(403).json({ success: false, error: 'No tienes acceso a estos diagnósticos' });
+  }
 
   try {
     const query = `
@@ -141,8 +154,12 @@ router.get('/mis-diagnosticos/:id_paciente', async (req, res) => {
 });
 
 // Crear nueva cita - CORREGIDO ✅
-router.post('/reservar-cita', async (req, res) => {
+router.post('/reservarcita', authenticateToken, authorizeRole(['paciente']), async (req, res) => {
   const { id_paciente, fecha_hora, motivo } = req.body;
+
+  if (req.user.id != id_paciente) {
+    return res.status(403).json({ success: false, error: 'No puedes reservar citas para otro paciente' });
+  }
 
   try {
     console.log('📅 Reservando cita:', { id_paciente, fecha_hora, motivo });

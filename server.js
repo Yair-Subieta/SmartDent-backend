@@ -5,9 +5,10 @@ const dotenv = require('dotenv');
 const { testConnection } = require('./config/database');
 
 // Importar rutas
-const authRoutes = require('./routes/auth');
+const authRoutes       = require('./routes/auth');
 const odontologoRoutes = require('./routes/odontologoRoutes');
-const pacienteRoutes = require('./routes/pacienteRoutes');
+const pacienteRoutes   = require('./routes/pacienteRoutes');
+const asistenteRoutes  = require('./routes/asistenteRoutes'); // ← NUEVO
 
 dotenv.config();
 
@@ -42,9 +43,10 @@ app.use(express.json());
 testConnection();
 
 // Rutas
-app.use('/api/auth', authRoutes);
+app.use('/api/auth',       authRoutes);
 app.use('/api/odontologo', odontologoRoutes);
-app.use('/api/paciente', pacienteRoutes);
+app.use('/api/paciente',   pacienteRoutes);
+app.use('/api/asistente',  asistenteRoutes); // ← NUEVO
 
 // Ruta de prueba
 app.get('/', (req, res) => {
