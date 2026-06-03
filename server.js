@@ -8,7 +8,8 @@ const { testConnection } = require('./config/database');
 const authRoutes       = require('./routes/auth');
 const odontologoRoutes = require('./routes/odontologoRoutes');
 const pacienteRoutes   = require('./routes/pacienteRoutes');
-const asistenteRoutes  = require('./routes/asistenteRoutes'); // ← NUEVO
+const asistenteRoutes  = require('./routes/asistenteRoutes');
+const iaRoutes         = require('./routes/iaRoutes'); // ← NUEVO
 
 dotenv.config();
 
@@ -17,17 +18,13 @@ const PORT = process.env.PORT || 5000;
 
 // Middlewares
 app.use(cors({
-  // Permite localhost Y cualquier IP de red local (celular, otros dispositivos)
   origin: (origin, callback) => {
-    // Permitir requests sin origin (Postman, apps móviles nativas)
     if (!origin) return callback(null, true);
-
     const allowed = [
-      /^http:\/\/localhost(:\d+)?$/,         // localhost con cualquier puerto
-      /^http:\/\/127\.0\.0\.1(:\d+)?$/,      // 127.0.0.1
-      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/ // red local 192.168.x.x
+      /^http:\/\/localhost(:\d+)?$/,
+      /^http:\/\/127\.0\.0\.1(:\d+)?$/,
+      /^http:\/\/192\.168\.\d+\.\d+(:\d+)?$/
     ];
-
     const permitido = allowed.some((regex) => regex.test(origin));
     if (permitido) {
       callback(null, true);
@@ -46,15 +43,15 @@ testConnection();
 app.use('/api/auth',       authRoutes);
 app.use('/api/odontologo', odontologoRoutes);
 app.use('/api/paciente',   pacienteRoutes);
-app.use('/api/asistente',  asistenteRoutes); // ← NUEVO
+app.use('/api/asistente',  asistenteRoutes);
+app.use('/api/ia',         iaRoutes); // ← NUEVO
 
 // Ruta de prueba
 app.get('/', (req, res) => {
   res.json({ message: 'Smart Dent API funcionando correctamente' });
 });
 
-// Escuchar en todas las interfaces de red (no solo localhost)
-// Esto es necesario para que el celular pueda conectarse
+// Escuchar en todas las interfaces de red
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor corriendo en puerto ${PORT}`);
   console.log(`Local:   http://localhost:${PORT}`);
